@@ -1,0 +1,86 @@
+[
+  {
+    "character": "Hero",
+    "voice": "Binod",
+    "voice_id": "iuABfyf7pRoBzuPqzUCt",
+    "file": "hero-1.mp3",
+    "text": "আরে বাহ! এই টাউনটা তো দারুণ! চলো, আজকে পুরো শহরটা ঘুরে দেখি!"
+  },
+  {
+    "character": "Hero",
+    "voice": "Binod",
+    "voice_id": "iuABfyf7pRoBzuPqzUCt",
+    "file": "hero-2.mp3",
+    "text": "ওই দেখো, সোনালি তারাটা ঝলমল করছে! ওটা আমারই হবে!"
+  },
+  {
+    "character": "Dadi",
+    "voice": "Jahanara",
+    "voice_id": "DCOSBwCoQcrLth8OVv5v",
+    "file": "dadi-1.mp3",
+    "text": "ওরে আমার সোনা মানিক, এদিকে আয় তো! গরম গরম পিঠা বানিয়েছি, খেয়ে যা।"
+  },
+  {
+    "character": "Dadi",
+    "voice": "Jahanara",
+    "voice_id": "DCOSBwCoQcrLth8OVv5v",
+    "file": "dadi-2.mp3",
+    "text": "সাবধানে চলিস বাবা, রাত হলে টাউনে অন্ধকার হয়ে যায়।"
+  },
+  {
+    "character": "Mayor",
+    "voice": "Hamim",
+    "voice_id": "C92GsxyhucCHBTTFO3p6",
+    "file": "mayor-1.mp3",
+    "text": "আসসালামু আলাইকুম! আমি এই টাউনের মেয়র। আমাদের শহরে তোমাকে স্বাগতম!"
+  },
+  {
+    "character": "Mayor",
+    "voice": "Hamim",
+    "voice_id": "C92GsxyhucCHBTTFO3p6",
+    "file": "mayor-2.mp3",
+    "text": "শহরের পাঁচটা সোনালি তারা খুঁজে পেলেই তুমি হবে আমাদের হিরো!"
+  },
+  {
+    "character": "Baker",
+    "voice": "Muzahidul Islam",
+    "voice_id": "CoJgCPENhMfy6ljUK7tq",
+    "file": "baker-1.mp3",
+    "text": "এসো এসো! আজকের রুটিটা একদম তাজা, গরম গরম। একটা খেয়ে দেখো!"
+  },
+  {
+    "character": "Baker",
+    "voice": "Muzahidul Islam",
+    "voice_id": "CoJgCPENhMfy6ljUK7tq",
+    "file": "baker-2.mp3",
+    "text": "কেক লাগবে? জন্মদিনের কেক বানাতে আমি সেরা!"
+  },
+  {
+    "character": "Teacher",
+    "voice": "Mahika M",
+    "voice_id": "8U6QQz51HQvOsmbnTJ3D",
+    "file": "teacher-1.mp3",
+    "text": "বাচ্চারা, মন দিয়ে পড়ো। জ্ঞানই হলো সবচেয়ে বড় সম্পদ।"
+  },
+  {
+    "character": "Teacher",
+    "voice": "Mahika M",
+    "voice_id": "8U6QQz51HQvOsmbnTJ3D",
+    "file": "teacher-2.mp3",
+    "text": "তুমি খুব ভালো ছেলে। স্কুলের পাশের বাগানে একটা তারা লুকানো আছে, জানো?"
+  },
+  {
+    "character": "Sumi",
+    "voice": "Parnita",
+    "voice_id": "75CHIF904aWz6uq77J3P",
+    "file": "sumi-1.mp3",
+    "text": "হাই! তুমি নতুন এসেছো বুঝি? আমি সুমি, চলো তোমাকে টাউনটা ঘুরিয়ে দেখাই!"
+  },
+  {
+    "character": "Sumi",
+    "voice": "Parnita",
+    "voice_id": "75CHIF904aWz6uq77J3P",
+    "file": "sumi-2.mp3",
+    "text": "ফোয়ারার পাশে মাছ ধরতে যাবে? আমি কিন্তু খুব ভালো মাছ ধরতে পারি!"
+  }
+]
