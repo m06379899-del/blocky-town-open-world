@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Super Duper Open World — সুপার ডুপার ওপেন ওয়ার্ল্ড</title>
+<link rel="icon" href="data:,">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;overflow:hidden;font-family:'Segoe UI',system-ui,'Noto Sans Bengali',sans-serif;background:#87ceeb}
+  #game-canvas{position:fixed;inset:0;display:block;touch-action:none}
+  .hidden{display:none!important}
+  /* ---------- Title screen ---------- */
+  #title-screen{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,#4aa8e8 0%,#7ec8f7 45%,#a8e063 78%,#56ab2f 100%);text-align:center;padding:20px}
+  #title-screen h1{font-size:clamp(34px,8vw,72px);font-weight:900;color:#fff;letter-spacing:1px;
+    text-shadow:0 4px 0 #e67e22,0 8px 0 rgba(0,0,0,.18),0 12px 28px rgba(0,0,0,.35);line-height:1.05}
+  #title-screen h2{font-size:clamp(18px,4vw,30px);color:#fff8d6;margin-top:8px;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+  #title-screen p{color:#fff;max-width:560px;margin:16px 0 6px;font-size:clamp(14px,2.6vw,18px);text-shadow:0 1px 6px rgba(0,0,0,.45);line-height:1.5}
+  #play-btn{margin-top:22px;font-size:clamp(20px,4vw,28px);font-weight:800;color:#fff;background:linear-gradient(180deg,#ffb340,#f07f13);
+    border:4px solid #fff;border-radius:999px;padding:16px 54px;cursor:pointer;box-shadow:0 8px 0 #b95a00,0 16px 30px rgba(0,0,0,.35);transition:transform .1s}
+  #play-btn:hover{transform:scale(1.05)} #play-btn:active{transform:translateY(5px);box-shadow:0 3px 0 #b95a00}
+  #loading-text{color:#fff;font-weight:700;margin-top:18px;font-size:16px;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+  .title-badges{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .title-badges span{background:rgba(255,255,255,.85);color:#2c6e1e;font-weight:700;font-size:13px;padding:6px 14px;border-radius:999px}
+  /* ---------- HUD ---------- */
+  #hud{position:fixed;inset:0;z-index:20;pointer-events:none}
+  #top-left{position:absolute;top:12px;left:12px;display:flex;flex-direction:column;gap:8px}
+  .pill{background:rgba(20,40,20,.62);color:#fff;font-weight:800;font-size:17px;padding:8px 16px;border-radius:999px;
+    border:2px solid rgba(255,255,255,.35);backdrop-filter:blur(4px);display:inline-flex;gap:8px;align-items:center;width:max-content}
+  #quest-tracker{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(90,50,0,.66);color:#ffe9b0;
+    font-weight:700;font-size:15px;padding:9px 20px;border-radius:16px;border:2px solid rgba(255,210,110,.6);max-width:92vw;text-align:center}
+  #top-right{position:absolute;top:12px;right:12px;display:flex;gap:8px;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end;max-width:46vw}
+  .icon-btn{width:46px;height:46px;border-radius:14px;border:2px solid rgba(255,255,255,.5);background:rgba(20,40,20,.62);
+    color:#fff;font-size:21px;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+  .icon-btn:hover{background:rgba(50,90,40,.8)}
+  .icon-btn.wide{width:auto;padding:0 14px;font-size:14px;font-weight:800}
+  #fps-badge{position:absolute;bottom:12px;left:12px;background:rgba(0,0,0,.55);color:#9f9;font:700 13px monospace;padding:5px 10px;border-radius:8px}
+  #minimap-wrap{position:absolute;top:66px;right:12px;width:132px;height:132px;border-radius:50%;overflow:hidden;
+    border:3px solid rgba(255,255,255,.65);box-shadow:0 6px 18px rgba(0,0,0,.35);background:#7ec850}
+  #minimap{width:100%;height:100%;display:block}
+  #prompt{position:absolute;bottom:17%;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;
+    font-size:18px;font-weight:800;padding:12px 26px;border-radius:999px;border:2px solid #ffd34d;white-space:nowrap;max-width:94vw}
+  #prompt b{color:#ffd34d}
+  #toast{position:absolute;bottom:26%;left:50%;transform:translateX(-50%);background:rgba(30,90,30,.9);color:#fff;
+    font-size:17px;font-weight:700;padding:12px 24px;border-radius:16px;border:2px solid #a8e063;max-width:92vw;text-align:center;transition:opacity .3s}
+  #achievement-toast{position:absolute;top:22%;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#ffd34d,#f0a013);
+    color:#5a3800;font-size:18px;font-weight:900;padding:14px 28px;border-radius:18px;border:3px solid #fff;
+    box-shadow:0 12px 30px rgba(0,0,0,.4);text-align:center;max-width:92vw}
+  #dialogue{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);width:min(620px,94vw);background:rgba(255,253,245,.96);
+    border:3px solid #8a5a2b;border-radius:20px;padding:16px 20px;pointer-events:auto;box-shadow:0 14px 34px rgba(0,0,0,.4)}
+  #dialogue-name{font-weight:900;color:#b95a00;font-size:18px;margin-bottom:4px}
+  #dialogue-text{font-size:17px;color:#333;line-height:1.5}
+  #dialogue-hint{font-size:13px;color:#888;margin-top:8px;font-weight:700}
+  /* ---------- Panels ---------- */
+  .panel{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(10,25,10,.55);padding:14px}
+  .panel-card{background:#fffdf5;border:4px solid #8a5a2b;border-radius:24px;padding:22px;width:min(560px,96vw);max-height:92vh;overflow:auto;
+    box-shadow:0 24px 60px rgba(0,0,0,.5)}
+  .panel-card h2{color:#b95a00;font-size:26px;margin-bottom:6px}
+  .panel-card p{color:#555;line-height:1.55;margin-bottom:10px}
+  .shop-item{display:flex;align-items:center;gap:12px;background:#fff3d6;border:2px solid #f0c060;border-radius:16px;padding:12px 14px;margin:10px 0}
+  .shop-item .emoji{font-size:34px}
+  .shop-item .info{flex:1}.shop-item .info b{font-size:17px;color:#333}.shop-item .info small{display:block;color:#777}
+  .buy-btn{background:linear-gradient(180deg,#ffb340,#f07f13);color:#fff;border:none;font-weight:900;font-size:16px;
+    padding:11px 18px;border-radius:999px;cursor:pointer;box-shadow:0 4px 0 #b95a00;white-space:nowrap}
+  .buy-btn:disabled{background:#bbb;box-shadow:0 4px 0 #888;cursor:default}
+  .close-btn{margin-top:14px;width:100%;background:#56ab2f;color:#fff;border:none;font-weight:900;font-size:17px;
+    padding:13px;border-radius:999px;cursor:pointer;box-shadow:0 4px 0 #35701a}
+  .help-grid{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;font-size:15px;color:#333;margin:12px 0}
+  .help-grid b{background:#eee;border:1px solid #ccc;border-bottom-width:3px;border-radius:7px;padding:2px 9px;text-align:center;font-family:monospace;white-space:nowrap}
+  #map-canvas{width:100%;border-radius:16px;border:3px solid #8a5a2b;display:block;cursor:pointer;background:#8fd45e}
+  .landmark-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .landmark-btns button{background:#4aa8e8;color:#fff;border:none;font-weight:800;padding:10px 16px;border-radius:999px;cursor:pointer;box-shadow:0 3px 0 #2b6ea3}
+  /* ---------- Fishing ---------- */
+  #fishing-ui{position:fixed;bottom:9%;left:50%;transform:translateX(-50%);z-index:35;width:min(480px,92vw);
+    background:rgba(10,40,70,.88);border:3px solid #7ec8f7;border-radius:20px;padding:16px 20px;text-align:center;color:#fff}
+  #fishing-ui h3{font-size:19px;margin-bottom:10px}
+  #fish-bar{position:relative;height:30px;background:linear-gradient(90deg,#e74c3c,#f1c40f,#2ecc71,#f1c40f,#e74c3c);border-radius:999px;border:2px solid #fff}
+  #fish-marker{position:absolute;top:-6px;width:8px;height:38px;background:#fff;border:2px solid #222;border-radius:4px;left:0}
+  #fish-catch-btn{margin-top:14px;background:linear-gradient(180deg,#ffb340,#f07f13);color:#fff;border:3px solid #fff;
+    font-weight:900;font-size:18px;padding:12px 38px;border-radius:999px;cursor:pointer}
+  /* ---------- Mobile controls ---------- */
+  #mobile-controls{position:fixed;inset:0;z-index:25;pointer-events:none}
+  #joystick{position:absolute;bottom:34px;left:26px;width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.18);
+    border:3px solid rgba(255,255,255,.55);pointer-events:auto;touch-action:none}
+  #joystick-knob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.85);
+    transform:translate(-50%,-50%);box-shadow:0 4px 12px rgba(0,0,0,.35)}
+  #mobile-btns{position:absolute;bottom:34px;right:22px;display:flex;gap:12px;pointer-events:auto}
+  .m-btn{width:68px;height:68px;border-radius:50%;border:3px solid rgba(255,255,255,.7);background:rgba(240,127,19,.82);
+    color:#fff;font-weight:900;font-size:17px;cursor:pointer;touch-action:none}
+  .m-btn.small{width:56px;height:56px;font-size:14px;background:rgba(74,168,232,.85)}
+  @media (max-width:700px){
+    #minimap-wrap{width:96px;height:96px;top:118px}
+    #quest-tracker{font-size:13px;top:64px}
+    #prompt{bottom:23%;font-size:15px}
+    #fps-badge{bottom:auto;top:64px}
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="game-canvas"></canvas>
+
+<!-- Title -->
+<div id="title-screen">
+  <h1>SUPER DUPER<br>OPEN WORLD</h1>
+  <h2>🌈 সুপার ডুপার ওপেন ওয়ার্ল্ড 🌳</h2>
+  <p>Shesh nai emon boro duniya! Ghor-bari, dokan, school, bondhu, kukur, cycle, gari,
+     mach dhora, chash-bash, fireworks — shob ache ekhane. Tara ⭐ ar coin 🪙 jomao, quest koro, moja koro!</p>
+  <button id="play-btn">▶ KHELA SHURU KORO</button>
+  <div id="loading-text">Duniya banano hocche… ektu opekkha koro ⏳</div>
+  <div class="title-badges"><span>🏠 Ghore dhoka jay</span><span>🐶 Pet dog</span><span>🚗 Gari chalao</span><span>🎈 Balloon ride</span><span>🧱 Block building</span></div>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="top-left">
+    <div class="pill">🪙 <span id="coin-count">0</span></div>
+    <div class="pill">⭐ <span id="star-count">0</span></div>
+  </div>
+  <div id="quest-tracker" class="hidden"></div>
+  <div id="top-right">
+    <button class="icon-btn wide" id="quality-btn" title="Speed / Quality">⚡ Speed</button>
+    <button class="icon-btn" id="weather-btn" title="Weather bodlao">☀️</button>
+    <button class="icon-btn" id="sound-btn" title="Sound on/off">🔊</button>
+    <button class="icon-btn" id="map-btn" title="Map (M)">🗺️</button>
+    <button class="icon-btn" id="bag-btn" title="Bag / Inventory (I)">🎒</button>
+    <button class="icon-btn" id="photo-btn" title="Photo mode (P)">📷</button>
+    <button class="icon-btn" id="help-btn" title="Help">❓</button>
+  </div>
+  <div id="minimap-wrap"><canvas id="minimap" width="264" height="264"></canvas></div>
+  <div id="fps-badge">FPS: --</div>
+  <div id="prompt" class="hidden"></div>
+  <div id="toast" class="hidden"></div>
+  <div id="achievement-toast" class="hidden"></div>
+  <div id="dialogue" class="hidden">
+    <div id="dialogue-name"></div>
+    <div id="dialogue-text"></div>
+    <div id="dialogue-hint">Kache thaklei kotha bolbe • E chaple aro kotha • dure gele bondho hobe</div>
+  </div>
+</div>
+
+<!-- Shop -->
+<div id="shop-panel" class="panel hidden">
+  <div class="panel-card">
+    <h2>🛒 Dokan — Rina Apur Shop</h2>
+    <p>Tomar coin: <b>🪙 <span id="shop-coins">0</span></b> &nbsp;•&nbsp; Ja kinba, bag-e (I) giye porte/khete parba!</p>
+    <div id="shop-items"></div>
+    <button class="close-btn" id="shop-close">Bondho koro ✖</button>
+  </div>
+</div>
+
+<!-- Inventory -->
+<div id="bag-panel" class="panel hidden">
+  <div class="panel-card">
+    <h2>🎒 Tomar Bag</h2>
+    <p>Coin: <b>🪙 <span id="bag-coins">0</span></b> • Tara: <b>⭐ <span id="bag-stars">0</span></b></p>
+    <div id="bag-items"></div>
+    <div id="bag-achievements" style="margin-top:14px;color:#555;font-size:14px;line-height:1.7"></div>
+    <button class="close-btn" id="bag-close">Bondho koro ✖</button>
+  </div>
+</div>
+
+<!-- Map -->
+<div id="map-panel" class="panel hidden">
+  <div class="panel-card">
+    <h2>🗺️ Duniyar Map</h2>
+    <p>Landmark-e click korle shekhane teleport hoye jaba! Lal dot = tumi.</p>
+    <canvas id="map-canvas" width="640" height="480"></canvas>
+    <div class="landmark-btns" id="landmark-btns"></div>
+    <button class="close-btn" id="map-close">Bondho koro ✖</button>
+  </div>
+</div>
+
+<!-- Help -->
+<div id="help-panel" class="panel hidden">
+  <div class="panel-card">
+    <h2>❓ Kivabe khelba?</h2>
+    <div class="help-grid">
+      <b>W A S D</b><span>Hata / gari chalano (arrow key-o chole)</span>
+      <b>Mouse</b><span>Screen-e click kore camera ghurao (drag-o chole)</span>
+      <b>Space</b><span>Laf dao</span>
+      <b>Shift</b><span>Jore dourao</span>
+      <b>E</b><span>Kotha bola / ghore dhoka / mach dhora / chash</span>
+      <b>F</b><span>Cycle, gari, balloon-e otho-namo</span>
+      <b>G</b><span>Kukur: bosho / ball ano (fetch)</span>
+      <b>1 2 3 4</b><span>Emote: nach, haat nara, hashi, bosha</span>
+      <b>B</b><span>Block building mode (click = block boshao, Q = bhango, C = rong)</span>
+      <b>T</b><span>Shirt-er rong bodlao</span>
+      <b>X</b><span>Fireworks (shudhu raate!)</span>
+      <b>M / I / P</b><span>Map / Bag / Photo mode</span>
+      <b>Mobile</b><span>Joystick diye hatao, screen drag kore camera, button chapao</span>
+    </div>
+    <p>💡 Tip: Tara ⭐ collect koro, bondhuder quest shesh kore coin 🪙 kamao, dokan theke topi-balloon keno!</p>
+    <button class="close-btn" id="help-close">Bujhlam! Khela shuru 🎮</button>
+  </div>
+</div>
+
+<!-- Fishing -->
+<div id="fishing-ui" class="hidden">
+  <h3>🎣 Mach dhoro! Majhkhane (shobuj) thakle chap dao!</h3>
+  <div id="fish-bar"><div id="fish-marker"></div></div>
+  <button id="fish-catch-btn">🎣 DHORO! (E)</button>
+</div>
+
+<!-- Mobile -->
+<div id="mobile-controls" class="hidden">
+  <div id="joystick"><div id="joystick-knob"></div></div>
+  <div id="mobile-btns">
+    <button class="m-btn small" id="m-btn-f">F 🚲</button>
+    <button class="m-btn small" id="m-btn-e">E 💬</button>
+    <button class="m-btn" id="m-btn-jump">⬆ LAF</button>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
